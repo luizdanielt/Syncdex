@@ -1,67 +1,47 @@
 # SyncDex
 
+Fiz esse app porque eu queria saber quanto tempo eu jogo no meu 3DS sem
+precisar tirar o cartão SD toda vez. Ele lê o histórico de jogo do console
+e mostra um QR Code na tela de cima. Você escaneia com o celular, no mesmo
+Wi-Fi, e abre uma página com suas estatísticas. Dá pra baixar em JSON, CSV
+ou o arquivo cru, o `PlayHistory.dat`.
 
-
-Homebrew para Nintendo 3DS que lê o histórico de jogo do console e entrega
-os dados ao celular pela rede local, sem precisar tirar o SD.
-
-Abre o app, escaneia o QR Code da tela de cima com o celular no mesmo
-Wi-Fi e pronto: abre uma página servida pelo próprio 3DS com estatísticas,
-conquistas, jogos mais jogados e exportação em JSON, CSV ou no arquivo
-cru `PlayHistory.dat`.
-
-## Funcionalidades
-
-- Histórico completo de jogo via serviço `ptm:play`
-- Painel na tela inferior: eventos lidos, minutos jogados hoje, passos do
-  pedômetro (24h) e jogo mais jogado
-- Página no celular com total de horas, top jogos, últimos dias e conquistas
-- Exportação JSON / CSV / `PlayHistory.dat`
-- Backup somente-leitura dos saves dos jogos do SD (botão X), em
-  `sdmc:/SyncDex/saves/<title_id>/`
-- Banner 3D sem fundo no menu HOME, com animação simples de flutuar
-- Fecha sozinho depois de baixar o arquivo cru
+Na tela de baixo ele mostra quantos eventos leu, quanto você jogou hoje,
+seus passos das últimas 24 horas e qual é seu jogo mais jogado. Apertando
+X ele faz backup dos saves dos jogos do SD, só copiando, sem mexer nos
+originais. O backup vai pra `sdmc:/SyncDex/saves/`.
 
 ## Como usar
 
-1. Instale o `syncdex.cia` pelo FBI (QR Code ou arquivo no SD).
-2. Abra o SyncDex com o 3DS conectado ao Wi-Fi.
-3. Escaneie o QR da tela superior com o celular, no mesmo Wi-Fi.
-4. Veja as estatísticas e baixe o que quiser.
+Instala o CIA pelo FBI, abre o app com o Wi-Fi ligado e escaneia o QR.
+Só isso. Precisa de 3DS desbloqueado com Luma.
 
-Requer 3DS com CFW (Luma3DS).
+Quando você baixa o arquivo cru pela página, o app fecha sozinho. É de
+propósito, eu quis que fosse um toque só.
 
-## Como compilar
+## Como eu fiz
 
-Requer devkitPro/devkitARM e libctru.
+Vou ser sincero: eu não sou programador de 3DS. Fiz esse app em vibe
+coding, com ajuda de IA escrevendo o código enquanto eu dizia o que
+queria, desenhava a logo e testava cada versão no meu console. Foram umas
+15 versões numa tarde só. A primeira nem lia o histórico, depois o
+download ficava pausando, depois os tempos vieram inflados porque a conta
+não descontava o tempo com o jogo suspenso no menu. Fui testando e
+corrigindo até ficar do jeito que eu queria.
 
-```bash
-make            # gera sync3ds.3dsx e sync3ds.smdh
-```
+Se você manja de homebrew e ver algo estranho no código, provavelmente é
+por isso. Aceito sugestão e correção.
 
-O CIA é gerado com `makerom` usando `sync3ds.rsf`, o banner 3D
-(`banner-scene.gltf` convertido para CGFX com o
-[pycgfx](https://github.com/skyfloogle/pycgfx)) e o `bannertool`.
+## Compilando
 
-## Formato dos dados
+Precisa do devkitPro com libctru. Um `make` gera o `.3dsx`. O CIA eu
+gerei com o makerom, usando o `sync3ds.rsf` que tá aqui, e o banner 3D
+veio do `banner-scene.gltf` convertido com o
+[pycgfx](https://github.com/skyfloogle/pycgfx).
 
-Os eventos vêm do serviço `ptm:play`: registros de 12 bytes com
-`title_id` e um campo `extra` (tipo do evento nos 4 bits baixos, minutos
-desde 2000-01-01 no restante). O parser de referência em
-`tools/parse_play_history.py` usa o mesmo algoritmo do app: pareia
-launch/quit, desconta tempo suspenso no menu HOME, ignora applets,
-descarta sessões acima de 12h e datas futuras.
-
-## Como foi feito
-
-Jogo limpo: o SyncDex foi feito com vibe coding, com ajuda de IA
-(Muse e Gemini) escrevendo o código, e o Daniel dirigindo o projeto,
-desenhando a logo, testando cada versão no console real e decidindo o
-rumo. Foram 15 versões numa tarde, do primeiro protótipo que nem lia o
-histórico até o banner 3D animado. O código está aqui como foi feito,
-sem fingir que nasceu pronto.
+Em `tools/` tem um parser em Python que lê o `PlayHistory.dat` do mesmo
+jeito que o app lê, caso você queira mexer nos dados fora do console.
 
 ## Licença
 
-MIT. Veja `LICENSE`. O gerador de QR Code (`source/qrcodegen.*`) é de
-Nayuki, também MIT.
+MIT. O gerador de QR Code em `source/qrcodegen.*` é do Nayuki, também MIT.
