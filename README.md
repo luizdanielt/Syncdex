@@ -1,6 +1,6 @@
 # SyncDex
 
-<p align="center"><img src="assets/logo-transparent.png" width="220" alt="SyncDex logo"></p>
+
 
 Homebrew para Nintendo 3DS que lê o histórico de jogo do console e entrega
 os dados ao celular pela rede local, sem precisar tirar o SD.
