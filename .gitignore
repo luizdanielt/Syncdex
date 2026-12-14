@@ -1,0 +1,9 @@
+*.elf
+*.3dsx
+*.cia
+*.smdh
+*.bnr
+build/
+PlayHistory.dat
+log.txt
+config.txt

@@ -1,0 +1,57 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SyncDex</title><style>
+body{font-family:system-ui,sans-serif;background:#181226;color:#fff;margin:0;padding:20px}
+h1{margin:0}.sub{color:#ffb4d7}.card{background:#241a3d;border:1px solid #ff6eb4;border-radius:14px;padding:16px;margin:14px 0}
+table{width:100%;border-collapse:collapse}td,th{padding:6px 4px;text-align:left;border-bottom:1px solid #3a2b5c}
+button{background:#ff6eb4;color:#181226;border:0;border-radius:10px;padding:10px 14px;font-weight:700;margin-right:8px}
+.badge{display:inline-block;background:#3a2b5c;border-radius:999px;padding:4px 10px;margin:3px}
+</style></head><body>
+<h1>SyncDex</h1><p class="sub">Teu historico do 3DS, direto do console.</p>
+<div class="card" id="resumo">Carregando...</div>
+<div class="card"><h2>Conquistas</h2><div id="conquistas"></div></div>
+<div class="card"><h2>Jogos</h2><table id="jogos"><tr><th>Jogo</th><th>Tempo</th></tr></table></div>
+<div class="card"><h2>Ultimos dias</h2><table id="dias"><tr><th>Dia</th><th>Jogo</th><th>Min</th></tr></table></div>
+<p><button onclick="baixar('json')">Baixar JSON</button><button onclick="baixar('csv')">Baixar CSV</button>
+<a href="/PlayHistory.dat?dl=1"><button>Arquivo cru</button></a></p>
+<script>
+const NOMES={"0004000000055d00":"Pokemon X","0004000000055e00":"Pokemon Y","000400000011c400":"Pokemon Omega Ruby","000400000011c500":"Pokemon Alpha Sapphire","0004000000164800":"Pokemon Sun","0004000000175e00":"Pokemon Moon","00040000001b5000":"Pokemon Ultra Sun","00040000001b5100":"Pokemon Ultra Moon","000400000d401300":"SyncDex","000400000beef500":"ftpd"};
+let DADOS=null;
+const fmt=m=>Math.floor(m/60)+"h"+String(m%60).padStart(2,"0");
+fetch("/PlayHistory.dat").then(r=>r.arrayBuffer()).then(buf=>{
+ const v=new DataView(buf),num=v.getUint32(4,true),ev=[];
+ for(let i=0;i<num;i++){const o=8+i*12;ev.push({hi:v.getUint32(o,true),lo:v.getUint32(o+4,true),ex:v.getUint32(o+8,true)})}
+ ev.sort((a,b)=>(a.ex>>>4)-(b.ex>>>4));
+ const hojeMin=(Date.now()-Date.UTC(2000,0,1))/60000+1440;
+ const open={},acc={},tot={},dias=[];
+ function fechar(tid,min){let m=acc[tid]||0;delete acc[tid];
+  if(open[tid]!==undefined){m+=min-open[tid];delete open[tid]}
+  if(m>0&&m<=720&&min<=hojeMin){tot[tid]=(tot[tid]||0)+m;
+   const dia=new Date(Date.UTC(2000,0,1)+min*60000).toISOString().slice(0,10);
+   dias.push({dia,jogo:NOMES[tid]||tid,min:m})}}
+ for(const e of ev){const tipo=e.ex&15,min=e.ex>>>4;
+  const tid=e.hi.toString(16).padStart(8,"0")+e.lo.toString(16).padStart(8,"0");
+  if(e.hi===0xffffffff){Object.keys(open).forEach(t=>fechar(t,min));continue}
+  if(e.hi!==0x00040000||(tipo&2))continue;
+  const fechando=tipo&1,susp=tipo&4;
+  if(!fechando&&!susp){if(open[tid]!==undefined)fechar(tid,min);open[tid]=min}
+  else if(!fechando&&susp){if(open[tid]===undefined)open[tid]=min}
+  else if(fechando&&susp){if(open[tid]!==undefined){acc[tid]=(acc[tid]||0)+min-open[tid];delete open[tid]}}
+  else fechar(tid,min)}
+ const jogos=Object.entries(tot).map(([tid,min])=>({tid,jogo:NOMES[tid]||tid,min})).sort((a,b)=>b.min-a.min);
+ const total=jogos.reduce((s,j)=>s+j.min,0),poke=jogos.filter(j=>j.jogo.startsWith("Pokemon")).reduce((s,j)=>s+j.min,0);
+ DADOS={jogos,dias:dias.slice(-30)};
+ document.getElementById("resumo").innerHTML=`<b>${fmt(total)}</b> de jogo em <b>${jogos.length}</b> titulos. Pokemon: <b>${fmt(poke)}</b>.`;
+ const c=[];if(total>=6000)c.push("100 horas de 3DS");if(poke>=3000)c.push("Treinador dedicado: 50h de Pokemon");
+ if(jogos[0]&&jogos[0].min>=1800)c.push("Favorito: 30h em "+jogos[0].jogo);if(jogos.length>=20)c.push("Colecionador: 20+ titulos");
+ document.getElementById("conquistas").innerHTML=c.length?c.map(x=>`<span class="badge">${x}</span>`).join(""):"Nenhuma ainda. Joga mais um pouco.";
+ document.getElementById("jogos").innerHTML="<tr><th>Jogo</th><th>Tempo</th></tr>"+jogos.slice(0,20).map(j=>`<tr><td>${j.jogo}</td><td>${fmt(j.min)}</td></tr>`).join("");
+ const ult={};dias.forEach(d=>{const k=d.dia+"|"+d.jogo;ult[k]=(ult[k]||0)+d.min});
+ document.getElementById("dias").innerHTML="<tr><th>Dia</th><th>Jogo</th><th>Min</th></tr>"+
+  Object.entries(ult).slice(-15).reverse().map(([k,min])=>{const[dia,jogo]=k.split("|");return `<tr><td>${dia}</td><td>${jogo}</td><td>${min}</td></tr>`}).join("");
+}).catch(e=>{document.getElementById("resumo").textContent="Falhou ao carregar: "+e});
+function baixar(tipo){if(!DADOS)return;let txt,nome;
+ if(tipo==="json"){txt=JSON.stringify(DADOS,null,2);nome="syncdex.json"}
+ else{txt="dia,jogo,minutos\n"+DADOS.dias.map(d=>`${d.dia},${d.jogo},${d.min}`).join("\n");nome="syncdex.csv"}
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt]));a.download=nome;a.click()}
+</script></body></html>
