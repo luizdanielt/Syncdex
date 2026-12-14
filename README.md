@@ -52,6 +52,15 @@ desde 2000-01-01 no restante). O parser de referência em
 launch/quit, desconta tempo suspenso no menu HOME, ignora applets,
 descarta sessões acima de 12h e datas futuras.
 
+## Como foi feito
+
+Jogo limpo: o SyncDex foi feito com vibe coding, com ajuda de IA
+(Muse e Gemini) escrevendo o código, e o Daniel dirigindo o projeto,
+desenhando a logo, testando cada versão no console real e decidindo o
+rumo. Foram 15 versões numa tarde, do primeiro protótipo que nem lia o
+histórico até o banner 3D animado. O código está aqui como foi feito,
+sem fingir que nasceu pronto.
+
 ## Licença
 
 MIT. Veja `LICENSE`. O gerador de QR Code (`source/qrcodegen.*`) é de
