@@ -21,16 +21,10 @@ propósito, eu quis que fosse um toque só.
 
 ## Como eu fiz
 
-Vou ser sincero: eu não sou programador de 3DS. Fiz esse app em vibe
-coding, com ajuda de IA escrevendo o código enquanto eu dizia o que
-queria, desenhava a logo e testava cada versão no meu console. Foram umas
-15 versões numa tarde só. A primeira nem lia o histórico, depois o
-download ficava pausando, depois os tempos vieram inflados porque a conta
-não descontava o tempo com o jogo suspenso no menu. Fui testando e
-corrigindo até ficar do jeito que eu queria.
-
-Se você manja de homebrew e ver algo estranho no código, provavelmente é
-por isso. Aceito sugestão e correção.
+Não sou programador de 3DS. Fiz esse app em vibe coding, com ajuda de IA,
+testando cada versão no meu console até ficar do jeito que eu queria.
+Foram umas 15 versões numa tarde. Se você manja de homebrew e ver algo
+estranho no código, aceito sugestão e correção.
 
 ## Compilando
 
